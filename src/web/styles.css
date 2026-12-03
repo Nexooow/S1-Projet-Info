@@ -1,9 +1,10 @@
 :root {
   --bg-color: #e8f9fd;
-  --primary-color: #ccff6c;
-  --secondary-color: #b6dae3;
-  --tertiary-color: #d6e9ed;
+  --primary-color: #83ff45;
+  --secondary-color: #caeaf2;
+  --tertiary-color: #dcf4f9;
   --text-color: #224949;
+  --text-faded-color: #92c0c0;
   --danger-color: #f65555;
 }
 
@@ -69,7 +70,7 @@ h1 {
   font-size: 1.2em;
   background: var(--primary-color);
   border-radius: 3em;
-  width: 60%;
+  width: 50%;
   margin-inline: auto;
   height: 100%;
   border: 0;
@@ -78,6 +79,8 @@ h1 {
 
 .hour.taken {
   background: var(--tertiary-color);
+  color: var(--text-faded-color);
+  cursor: not-allowed;
 }
 
 .img-apropos {
@@ -85,3 +88,58 @@ h1 {
   width: 30%;
 }
 
+.popup:modal {
+  background: #fff;
+  border: 0;
+  border-radius: 2em;
+  margin-top: 30vh;
+  width: min(30rem, calc(100vw - 10rem));
+  padding: 2em 3em;
+}
+
+.popup::backdrop {
+  background: color-mix(in hsl, var(--secondary-color) 30%, transparent 70%);
+  backdrop-filter: blur(0.2rem);
+}
+
+.popup p {
+  font-size: 2em;
+  margin: 0;
+  color: var(--text-color);
+}
+
+.popup-btn-wrapper {
+  display: flex;
+  width: 100%;
+  justify-content: space-evenly;
+  padding-top: 2em;
+}
+
+.primary-btn,
+.secondary-btn {
+  color: var(--text-color);
+  background: var(--_accent-color, transparent);
+  border: 0;
+  font-size: 2em;
+  border-radius: 3em;
+  padding: 0.5em 1em;
+  cursor: pointer;
+  transition: background 0.1s ease-out;
+}
+
+:is(.primary-btn, .secondary-btn):hover {
+  background: color-mix(
+    in hsl,
+    var(--_accent-color, transparent) 85%,
+    black 15%
+  );
+}
+
+:is(.primary-btn, .secondary-btn):focus-visible {
+  outline: 0.2rem solid var(--_accent-color, var(--text-color));
+  outline-offset: 0.2rem;
+}
+
+.primary-btn {
+  --_accent-color: var(--primary-color);
+}

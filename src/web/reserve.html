@@ -9,74 +9,83 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="reserve.js" defer></script>
 </head>
 <body>
   <header>
-    <a href="/reserve">Réserver</a>
-    <a href="/reservations">Mes réservations</a>
-    <a href="/about">À propos</a>
+    <a href="/reserve.hmtl">Réserver</a>
+    <a href="/reservations.html">Mes réservations</a>
+    <a href="/about.html">À propos</a>
   </header>
+  <dialog class="popup" id="popup">
+    <!-- le texte est mis à jour en javascript -->
+    <p id="popup-text">Confirmer votre réservation pour vendredi 12 nov à 12h</p>
+    <div class="popup-btn-wrapper">
+      <button class="secondary-btn" commandfor="popup" command="close">refuser</button>
+      <button class="primary-btn" commandfor="popup" command="close">confirmer</button>
+    </div>
+  </dialog>
   <main>
     <h1>Réservez votre casier</h1>
-    <section class="calendar">
-      <div class="day">
+    <section id="calendar" class="calendar">
+      <div class="day" data-date="jeudi 26 nov">
         <label class="day-indicator">Jeudi 26 nov</label>
-          <button class="hour taken">8h</button>
-          <button class="hour taken">9h</button>
-          <button class="hour">10h</button>
-          <button class="hour">11h</button>
-          <button class="hour">12h</button>
-          <button class="hour taken">13h</button>
-          <button class="hour taken">14h</button>
-          <button class="hour">15h</button>
-          <button class="hour">16h</button>
-          <button class="hour taken">17h</button>
-          <button class="hour">18h</button>
+          <button class="hour taken" disabled data-hour="8">8h</button>
+          <button class="hour taken" disabled data-hour="9">9h</button>
+          <button class="hour" data-hour="10">10h</button>
+          <button class="hour" data-hour="11">11h</button>
+          <button class="hour" data-hour="12">12h</button>
+          <button class="hour taken" disabled data-hour="13">13h</button>
+          <button class="hour taken" disabled data-hour="14">14h</button>
+          <button class="hour" data-hour="15">15h</button>
+          <button class="hour" data-hour="16">16h</button>
+          <button class="hour taken" disabled data-hour="17">17h</button>
+          <button class="hour" data-hour="18">18h</button>
       </div>
 
-      <div class="day">
+      <div class="day" data-date="vendredi 27 nov">
         <label class="day-indicator">Vendredi 27 nov</label>
-          <button class="hour taken">8h</button>
-          <button class="hour taken">9h</button>
-          <button class="hour taken">10h</button>
-          <button class="hour taken">11h</button>
-          <button class="hour">12h</button>
-          <button class="hour taken">13h</button>
-          <button class="hour taken">14h</button>
-          <button class="hour">15h</button>
-          <button class="hour taken">16h</button>
-          <button class="hour taken">17h</button>
-          <button class="hour">18h</button>
+          <button class="hour taken" disabled data-hour="8">8h</button>
+          <button class="hour taken" disabled data-hour="9">9h</button>
+          <button class="hour taken" disabled data-hour="10">10h</button>
+          <button class="hour taken" disabled data-hour="11">11h</button>
+          <button class="hour" data-hour="12">12h</button>
+          <button class="hour taken" disabled data-hour="13">13h</button>
+          <button class="hour taken" disabled data-hour="14">14h</button>
+          <button class="hour" data-hour="15">15h</button>
+          <button class="hour taken" disabled data-hour="16">16h</button>
+          <button class="hour taken" disabled data-hour="17">17h</button>
+          <button class="hour" data-hour="18">18h</button>
       </div>
 
-      <div class="day">
+      <div class="day" data-date="samedi 28 nov">
         <label class="day-indicator">Samedi 28 nov</label>
-          <button class="hour taken">8h</button>
-          <button class="hour taken">9h</button>
-          <button class="hour">10h</button>
-          <button class="hour taken">11h</button>
-          <button class="hour">12h</button>
-          <button class="hour taken">13h</button>
-          <button class="hour taken">14h</button>
-          <button class="hour">15h</button>
-          <button class="hour taken">16h</button>
-          <button class="hour taken">17h</button>
-          <button class="hour">18h</button>
+          <button class="hour taken" data-hour="8">8h</button>
+          <button class="hour taken" disabled data-hour="9">9h</button>
+          <button class="hour" data-hour="10">10h</button>
+          <button class="hour taken" disabled data-hour="11">11h</button>
+          <button class="hour" data-hour="12">12h</button>
+          <button class="hour taken" disabled data-hour="13">13h</button>
+          <button class="hour taken" disabled data-hour="14">14h</button>
+          <button class="hour" data-hour="15">15h</button>
+          <button class="hour taken" disabled data-hour="16">16h</button>
+          <button class="hour taken" disabled data-hour="17">17h</button>
+          <button class="hour" data-hour="18">18h</button>
       </div>
 
-     <div class="day">
+     <div class="day" data-date="dimanche 29 nov">
         <label class="day-indicator">Dimanche 29 nov</label>
-          <button class="hour">8h</button>
-          <button class="hour">9h</button>
-          <button class="hour">10h</button>
-          <button class="hour">11h</button>
-          <button class="hour">12h</button>
-          <button class="hour taken">13h</button>
-          <button class="hour">14h</button>
-          <button class="hour">15h</button>
-          <button class="hour">16h</button>
-          <button class="hour">17h</button>
-          <button class="hour">18h</button>
+          <button class="hour" data-hour="8">8h</button>
+          <button class="hour" data-hour="9">9h</button>
+          <button class="hour" data-hour="10">10h</button>
+          <button class="hour" data-hour="11">11h</button>
+          <button class="hour" data-hour="12">12h</button>
+          <button class="hour taken" disabled data-hour="13">13h</button>
+          <button class="hour" data-hour="14">14h</button>
+          <button class="hour" data-hour="15">15h</button>
+          <button class="hour" data-hour="16">16h</button>
+          <button class="hour" data-hour="17">17h</button>
+          <button class="hour" data-hour="18">18h</button>
       </div>
 
     </section>
