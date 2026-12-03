@@ -89,6 +89,16 @@ h1 {
   width: clamp(15rem, 40%, 20rem);
 }
 
+.no-reserv-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.no-reserv-container img {
+  width: clamp(20rem, 50%, 30rem);
+}
+
 summary {
   font-weight: bold;
   font-size: 1.5em;
@@ -126,8 +136,8 @@ summary {
   padding-top: 2em;
 }
 
-.primary-btn,
-.secondary-btn {
+.btn {
+  text-decoration: none;
   color: var(--text-color);
   background: var(--_accent-color, transparent);
   border: 0;
@@ -138,7 +148,7 @@ summary {
   transition: background 0.1s ease-out;
 }
 
-:is(.primary-btn, .secondary-btn):hover {
+.btn:hover {
   background: color-mix(
     in hsl,
     var(--_accent-color, transparent) 85%,
@@ -146,11 +156,15 @@ summary {
   );
 }
 
-:is(.primary-btn, .secondary-btn):focus-visible {
+.btn:focus-visible {
   outline: 0.2rem solid var(--_accent-color, var(--text-color));
   outline-offset: 0.2rem;
 }
 
-.primary-btn {
+.btn-primary {
   --_accent-color: var(--primary-color);
+}
+
+.btn-secondary {
+  --_accent-color: var(--secondary-color);
 }
