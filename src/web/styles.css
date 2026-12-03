@@ -79,3 +79,9 @@ h1 {
 .hour.taken {
   background: var(--tertiary-color);
 }
+
+.img-apropos {
+  float: right;
+  width: 30%;
+}
+
