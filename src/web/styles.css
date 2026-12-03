@@ -13,6 +13,7 @@ body {
   color: var(--text-color);
   font-family: "Poppins", system-ui, sans-serif;
   margin: 0;
+  padding-bottom: 3rem; /* compense le fait qu'il n'y a pas de footer */
 }
 
 header {
@@ -85,7 +86,17 @@ h1 {
 
 .img-apropos {
   float: right;
-  width: 30%;
+  width: clamp(15rem, 40%, 20rem);
+}
+
+summary {
+  font-weight: bold;
+  font-size: 1.5em;
+  overflow: hidden;
+}
+
+.about-us {
+  padding-bottom: 5rem;
 }
 
 .popup:modal {
