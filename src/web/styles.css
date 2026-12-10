@@ -16,6 +16,10 @@ body {
   padding-bottom: 3rem; /* compense le fait qu'il n'y a pas de footer */
 }
 
+a {
+  color: var(--text-color);
+}
+
 header {
   background: var(--secondary-color);
   padding: 1em 1.5em;
@@ -109,13 +113,18 @@ summary {
   padding-bottom: 5rem;
 }
 
-.popup:modal {
+.popup:modal, .container {
   background: #fff;
   border: 0;
   border-radius: 2em;
   margin-top: 30vh;
+  margin-inline: auto;
   width: min(30rem, calc(100vw - 10rem));
   padding: 2em 3em;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .popup::backdrop {
@@ -123,10 +132,52 @@ summary {
   backdrop-filter: blur(0.2rem);
 }
 
-.popup p {
+:is(.popup, .container) h1 {
   font-size: 2em;
   margin: 0;
   color: var(--text-color);
+}
+
+:is(.popup, .container) :is(p, small) {
+  text-align: center;
+}
+
+:is(.popup, .container) :is(label, p, input, small) {
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+form.invalid input {
+  --_accent-color: var(--danger-color);
+}
+
+:is(.popup, .container) button {
+  align-self: center;
+}
+
+small {
+  color: var(--danger-color);
+}
+
+input {
+  --_accent-color: var(--text-color);
+  border-radius: 3rem;
+  border: solid .15rem var(--_accent-color);  
+  padding-inline: 0.4em;
+  color: var(--_accent-color);
+}
+
+input:focus-visible {
+  outline: 0.1rem solid var(--_accent-color);
+  outline-offset: 0.1rem;
 }
 
 .popup-btn-wrapper {
@@ -141,7 +192,7 @@ summary {
   color: var(--text-color);
   background: var(--_accent-color, transparent);
   border: 0;
-  font-size: 2em;
+  font-size: 1.8em;
   border-radius: 3em;
   padding: 0.5em 1em;
   cursor: pointer;

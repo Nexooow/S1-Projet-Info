@@ -10,6 +10,6 @@ calendar.addEventListener("click", (e) => {
   const hour = btn.dataset.hour;
   const date = btn.parentElement.dataset.date;
 
-  popupText.textContent = `Confirmer votre réservation pour ${date} à ${hour}`;
+  popupText.textContent = `Confirmer votre réservation pour ${date} à ${hour}h`;
   popup.showModal();
 });
