@@ -40,7 +40,7 @@ class ReservationOut(BaseModel):
 
 @api_router.get("", response_model=list[ReservationOut])
 def get_reservations():
-    cur_fetch = db.get_values("reservations","id,utilisateur_id,casier_id,date_debut,date_fin,statut" 
+    cur_fetch = db.get_values("reservations","id,utilisateur_id,date_debut,date_fin,statut" 
                               , where="statut = ?", params=("EN_COURS",), order_by="date_debut")
     return [
         {
@@ -78,8 +78,8 @@ def add_reservation(reservation: ReservationIn):
             )
 
         # On doit vérifier si l'user est dans la base. 
-        cursor = db.get_values("utilisateurs","id",where="id = ?",params=(reservation.utilisateur_id,))
-        if cursor.fetchone() is None:
+        user = db.get_values("utilisateurs","id",where="id = ?",params=(reservation.utilisateur_id,))
+        if not user:   
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Utilisateur introuvable."
