@@ -1,8 +1,9 @@
 import sqlite3
 from typing import Any
-
+import threading
+_lock = threading.Lock()
 from utils import DATABASE_PATH, MIGRATIONS_PATH
-
+db_exists = DATABASE_PATH.exists()
 connection = sqlite3.connect(DATABASE_PATH)
 connection.execute("PRAGMA foreign_keys = ON")
 
@@ -26,11 +27,26 @@ def run(request: str, params = ()) -> sqlite3.Cursor:
     Returns:
         sqlite3.Cursor: Curseur SQL après exécution de la requête.
     """
+    with _lock:
+        cursor.execute(request, params)
+        connection.commit()
 
-    cursor.execute(request, params)
-    connection.commit()
+        return cursor
 
-    return cursor
+def get_columns(table_name:str)->list:
+    
+    """Retourne la liste des colonnes d'une table.
+
+    Args:
+        table_name (str): Le nom de la table,
+
+    Returns:
+        list: Liste des colonnes d'une table.
+    """    
+    if not isinstance(table_name, str) or not table_name.strip():
+        raise ValueError("Table Name is invalid")
+    
+    cur = run(f"PRAGMA table_info({table_name})")
 
 def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
     """Ajoute une Cellule a la base de donnée.
@@ -52,8 +68,15 @@ def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
     if not isinstance(values, list) or not values:
         raise ValueError("Values is invalid")
 
+    columns = get_columns(table_name=table_name)
+    columns = [column for column in columns if column !="id"]
+
+    if len(columns) != len(values):
+        raise ValueError("Number of values does not match columns")
+    
+    column_name = ",".join(columns)
     place_holder = ",".join(["?" for _ in values])
-    query = f"INSERT INTO {table_name} VALUES ({place_holder})"
+    query = f"INSERT INTO {table_name} ({column_name}) VALUES ({place_holder})"
 
     return run(query, params = values)
 
@@ -135,10 +158,9 @@ def count(table_name: str, where: str | None, params: tuple | list = ()) -> int:
         cur = run(f"SELECT COUNT(*) FROM {table_name}")
 
     row = cur.fetchone()
-
     return row[0] if row is not None else 0
 
-def get_values(table_name: str, column: str, where: str | None, params: tuple | list = ()) -> list[Any]:
+def get_values(table_name: str, column: str, where: str | None = None, params: tuple | list = (), order_by : str | None = None) -> list[Any]:
     """
     Permet de selectionner toutes les valeurs respectant la contrainte donné en paramètre de la fonction.
 
@@ -160,12 +182,13 @@ def get_values(table_name: str, column: str, where: str | None, params: tuple | 
         raise ValueError("Table Name is invalid")
     if not isinstance(column, str) or not column.strip():
         raise ValueError("Column Name is invalid")
-
+    query = f"SELECT {column} FROM {table_name}"
     if isinstance(where, str) and where.strip():
-        cur = run(f"SELECT {column} from {table_name} WHERE {where}", params=params)
-    else:
-        cur = run(f"SELECT {column} from {table_name}")
-    return [value[0] for value in cur.fetchall()]
+        query += f" WHERE {where}"
+    if isinstance(order_by, str) and order_by.strip():
+        query += f" ORDER BY {order_by}" 
+    cur = run(query,params=params)
+    return cur.fetchall()
 
 def get_value(table_name: str, column: str, where: str | None, params: tuple | list = ()) -> Any:
     """Permet de selectionner une valeur respectant la contrainte données en paramètre de la fonction.
