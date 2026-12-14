@@ -1,19 +1,20 @@
 import sqlite3
+from threading import Lock
 from typing import Any
 
 from utils import DATABASE_PATH, MIGRATIONS_PATH
 
-connection = sqlite3.connect(DATABASE_PATH)
+DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+connection = sqlite3.connect(DATABASE_PATH, check_same_thread=False)
 connection.execute("PRAGMA foreign_keys = ON")
 
-# S'il n'y a pas de base de donnée, executer les scripts de migration
-if not DATABASE_PATH.exists():
-    for migration_path in sorted(MIGRATIONS_PATH.glob("*.sql")):
-        with migration_path.open(encoding="utf-8") as migration_file:
-            connection.executescript(migration_file.read())
-    connection.commit()
+connection_lock = Lock()
 
-cursor = connection.cursor()
+for migration_path in sorted(MIGRATIONS_PATH.glob("*.sql")):
+    with migration_path.open(encoding="utf-8") as migration_file:
+        connection.executescript(migration_file.read())
+connection.commit()
 
 def run(request: str, params = ()) -> sqlite3.Cursor:
     """
@@ -27,8 +28,9 @@ def run(request: str, params = ()) -> sqlite3.Cursor:
         sqlite3.Cursor: Curseur SQL après exécution de la requête.
     """
 
-    cursor.execute(request, params)
-    connection.commit()
+    with connection_lock:
+        cursor = connection.execute(request, params)
+        connection.commit()
 
     return cursor
 
@@ -190,8 +192,8 @@ def get_value(table_name: str, column: str, where: str | None, params: tuple | l
         raise ValueError("Column Name is invalid")
 
     if isinstance(where, str) and where.strip():
-        cur_v = run(f"SELECT {column} from {table_name} WHERE {where}", params=params).fetchone()
+        cur_v = run(f"SELECT {column} from {table_name} WHERE {where} LIMIT 1", params=params).fetchone()
     else:
-        cur_v = run(f"SELECT {column} from {table_name}").fetchone()
+        cur_v = run(f"SELECT {column} from {table_name} LIMIT 1").fetchone()
 
     return cur_v[0] if cur_v is not None else 0
