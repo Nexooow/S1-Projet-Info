@@ -1,8 +1,6 @@
 import sqlite3
 from threading import Lock
 from typing import Any
-import threading
-_lock = threading.Lock()
 from utils import DATABASE_PATH, MIGRATIONS_PATH
 
 DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -28,14 +26,11 @@ def run(request: str, params = ()) -> sqlite3.Cursor:
     Returns:
         sqlite3.Cursor: Curseur SQL après exécution de la requête.
     """
-    with _lock:
-        cursor.execute(request, params)
-        connection.commit()
-
     with connection_lock:
         cursor = connection.execute(request, params)
         connection.commit()
-
+        return cursor
+    
 def get_columns(table_name:str)->list:
     
     """Retourne la liste des colonnes d'une table.
