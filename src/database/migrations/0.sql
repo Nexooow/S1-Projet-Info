@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 CREATE TABLE IF NOT EXISTS cartes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     uid VARCHAR(32) NOT NULL UNIQUE,
-    utilisateur_id INTEGER NOT NULL,
+    utilisateur_id INTEGER,
     actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1)),
 
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs (id)
