@@ -1,22 +1,13 @@
-
 import datetime as dt
 import sqlite3
 
 from fastapi import APIRouter, HTTPException, Request, status
-from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, model_validator
 
+from utils.constants import CASIER_ID
 from database import main as db
-from utils.constants import SRC_DIR
 
-templates = Jinja2Templates(directory=SRC_DIR / "web")
-
-web_router = APIRouter()
 api_router = APIRouter(prefix="/api/reservations", tags=["reservations"])
-
-CASIER_ID = 1
-PAGES: dict[str, str] = {}
-
 
 class ReservationIn(BaseModel):
     utilisateur_id: int = Field(gt=0)
@@ -40,7 +31,7 @@ class ReservationOut(BaseModel):
 
 @api_router.get("", response_model=list[ReservationOut])
 def get_reservations():
-    cur_fetch = db.get_values("reservations","id,utilisateur_id,date_debut,date_fin,statut" 
+    cur_fetch = db.get_values("reservations","id,utilisateur_id,date_debut,date_fin,statut"
                               , where="statut = ?", params=("EN_COURS",), order_by="date_debut")
     return [
         {
@@ -77,9 +68,9 @@ def add_reservation(reservation: ReservationIn):
                 detail="Ce casier est déjà réservé sur cette période."
             )
 
-        # On doit vérifier si l'user est dans la base. 
+        # On doit vérifier si l'user est dans la base.
         user = db.get_values("utilisateurs","id",where="id = ?",params=(reservation.utilisateur_id,))
-        if not user:   
+        if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Utilisateur introuvable."
@@ -88,7 +79,7 @@ def add_reservation(reservation: ReservationIn):
         #* On peut verifier l'existence d'un casier et si le casier est actif casier,
         #* Mais puisque nous disposons d'un unique casier on peut s'en passer.
 
-        # Ajout de la cellule de reservation : 
+        # Ajout de la cellule de reservation :
         cursor = db.add_cell("reservations",[reservation.utilisateur_id,CASIER_ID,date_debut,date_fin,"ATTENTE"])
 
         return {
@@ -126,27 +117,3 @@ def cancel_reservation(reservation_id: int):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Réservation introuvable ou déjà terminée."
         )
-
-@web_router.get("/")
-def index(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html"
-    )
-
-@web_router.get("/{page}")
-def render_page(request: Request, page: str):
-
-    template_name = PAGES.get(page)
-
-    if template_name is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Page not found"
-        )
-
-    return templates.TemplateResponse(
-        request=request,
-        name=template_name,
-        context={"page": page}
-    )
