@@ -6,12 +6,19 @@
   --text-color: #224949;
   --text-faded-color: #92c0c0;
   --danger-color: #f65555;
+
+  --border-size: 0.2rem;
+
+  --text-1: clamp(2rem, 6vw, 3rem);
+  --text-2: clamp(1rem, 3vw, 1.5rem);
+  --text-3: clamp(0.8rem, 3vw, 1.3rem);
 }
 
 body {
   background: var(--bg-color);
   color: var(--text-color);
   font-family: "Poppins", system-ui, sans-serif;
+  font-size: var(--text-3);
   margin: 0;
   padding-bottom: 3rem; /* compense le fait qu'il n'y a pas de footer */
 }
@@ -20,18 +27,21 @@ a {
   color: var(--text-color);
 }
 
+a:focus-visible {
+  outline: var(--border-size) solid var(--text-color);
+}
+
 header {
   background: var(--secondary-color);
   padding: 1em 1.5em;
   display: flex;
-  gap: 1em;
+  gap: 1.3rem;
 }
 
 header > a {
   color: var(--text-color);
   text-decoration: none;
-  /* change la taille de la police en fonction de la largeur de l'écran */
-  font-size: clamp(1.1em, 4vw, 1.5em);
+  font-size: var(--text-2);
 }
 
 header > a:last-child {
@@ -39,53 +49,35 @@ header > a:last-child {
 }
 
 main {
-  width: 93vw;
+  width: min(calc(100% - 1rem), 90%);
   margin-inline: auto;
 }
 
 h1 {
   font-weight: normal;
-  font-size: clamp(2em, 5vw, 3em);
+  font-size: var(--text-1);
 }
 
 .calendar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-}
-
-.days {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  gap: 1rem;
 }
 
 .day {
   display: grid;
-  grid-template-rows: 4em repeat(11, 3em);
+  grid-template-rows: auto repeat(11, 3em);
   gap: 0.4em;
 }
 
-.day-indicator {
-  font-size: clamp(1.3em, 5vw, 1.7em);
-  text-align: center;
-}
-
-.hour {
-  text-align: center;
-  font-size: 1.2em;
-  background: var(--primary-color);
-  border-radius: 3em;
-  width: 50%;
+.day > .btn {
+  width: clamp(3.5rem, 80%, 12rem);
   margin-inline: auto;
-  height: 100%;
-  border: 0;
-  cursor: pointer;
 }
 
-.hour.taken {
-  background: var(--tertiary-color);
-  color: var(--text-faded-color);
-  cursor: not-allowed;
+.day-indicator {
+  font-size: var(--text-2);
+  text-align: center;
 }
 
 .img-apropos {
@@ -99,29 +91,30 @@ h1 {
   align-items: center;
   text-align: center;
 }
+
 .no-reserv-container img {
   width: clamp(20rem, 50%, 30rem);
 }
 
 summary {
   font-weight: bold;
-  font-size: 1.5em;
+  font-size: var(--text-2);
   overflow: hidden;
 }
 
-.about-us {
-  padding-bottom: 5rem;
-}
+.popup:modal,
+.container {
+  position: fixed;
+  top: 45vh;
+  left: 50vw;
+  margin: 0;
+  translate: -50% -50%;
 
-.popup:modal, .container {
   background: #fff;
   border: 0;
-  border-radius: 2em;
-  margin-top: 45vh;
-  translate: 0 -50%;
-  margin-inline: auto;
-  width: min(30rem, calc(100vw - 10rem));
-  padding: 2em 3em;
+  border-radius: 2rem;
+  width: min(27rem, calc(100% - 7rem));
+  padding: 2rem 3rem;
   display: flex;
   justify-content: center;
   flex-direction: column;
@@ -133,59 +126,75 @@ summary {
   backdrop-filter: blur(0.2rem);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .popup[open],
+  .popup[open]::backdrop {
+    transition: opacity 0.2s ease-out;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
 :is(.popup, .container) h1 {
-  font-size: 2em;
+  font-size: var(--text-2);
   margin: 0;
   color: var(--text-color);
 }
 
-:is(.popup, .container) :is(p, small) {
+form :is(p, small) {
   text-align: center;
 }
 
-:is(.popup, .container) :is(label, p, input, small) {
-  font-size: 1.3rem;
-  margin: 0;
-}
-
-fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-form.invalid input {
-  --_accent-color: var(--danger-color);
-}
-
-:is(.popup, .container) button {
+form button {
   align-self: center;
+}
+
+form :is(label, p, input, small) {
+  font-size: var(--text-3);
+}
+
+form label {
+  /* rapproche les labels de leurs input correspondants */
+  margin-bottom: -1rem;
+}
+
+input {
+  --_accent-color: var(--text-color);
+  border-radius: 3rem;
+  border: solid var(--border-size) var(--_accent-color);
+  padding-inline: 0.4em;
+  color: var(--_accent-color);
+}
+
+input:focus-visible {
+  outline: var(--border-size) solid var(--_accent-color);
+  outline-offset: var(--border-size);
 }
 
 small {
   color: var(--danger-color);
 }
 
-input {
-  --_accent-color: var(--text-color);
-  border-radius: 3rem;
-  border: solid .15rem var(--_accent-color);  
-  padding-inline: 0.4em;
-  color: var(--_accent-color);
+form.invalid input {
+  --_accent-color: var(--danger-color);
 }
 
-input:focus-visible {
-  outline: 0.1rem solid var(--_accent-color);
-  outline-offset: 0.1rem;
+/* Retier les boutons + et - de l'input a nombre */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
 }
 
 .popup-btn-wrapper {
   display: flex;
-  width: 100%;
   justify-content: space-evenly;
-  padding-top: 2em;
 }
 
 .btn {
@@ -193,14 +202,14 @@ input:focus-visible {
   color: var(--text-color);
   background: var(--_accent-color, transparent);
   border: 0;
-  font-size: 1.8em;
+  font-size: var(--text-2);
   border-radius: 3em;
   padding: 0.5em 1em;
   cursor: pointer;
   transition: background 0.1s ease-out;
 }
 
-.btn:hover {
+.btn:hover:not([disabled]) {
   background: color-mix(
     in hsl,
     var(--_accent-color, transparent) 85%,
@@ -209,8 +218,14 @@ input:focus-visible {
 }
 
 .btn:focus-visible {
-  outline: 0.2rem solid var(--_accent-color, var(--text-color));
-  outline-offset: 0.2rem;
+  outline: var(--border-size) solid var(--text-color);
+  outline-offset: var(--border-size);
+}
+
+.btn[disabled] {
+  --_accent-color: var(--tertiary-color);
+  color: var(--text-faded-color);
+  cursor: not-allowed;
 }
 
 .btn-primary {
