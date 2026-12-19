@@ -1,0 +1,2 @@
+[tool.pytest.ini_options]
+pythonpath = [".", "src"] # Permet de régler les soucis d'importations

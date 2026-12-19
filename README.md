@@ -1,4 +1,4 @@
-# Casier connécté
+# Casier connecté
 
 Casier connecté qui est réservable en ligne par les étudiants ou utilisateurs.
 Le but de notre projet est de fournir un système de casier intelligent, potentiellement à placer dans les bibliothèques ou les restaurants universitaires,
