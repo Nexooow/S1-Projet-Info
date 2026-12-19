@@ -80,7 +80,10 @@ def add_reservation(reservation: ReservationIn):
         #* Mais puisque nous disposons d'un unique casier on peut s'en passer.
 
         # Ajout de la cellule de reservation :
-        cursor = db.add_cell("reservations",[reservation.utilisateur_id,CASIER_ID,date_debut,date_fin,"ATTENTE"])
+        cursor = db.run("""
+            INSERT INTO reservations (utilisateur_id, casier_id, date_debut, date_fin, statut)
+            VALUES (?, ?, ?, ?, ?)
+        """, [reservation.utilisateur_id, CASIER_ID, date_debut, date_fin, "ATTENTE"])
 
         return {
             "id": cursor.lastrowid,
