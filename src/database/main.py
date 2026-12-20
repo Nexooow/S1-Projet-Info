@@ -215,4 +215,4 @@ def get_value(table_name: str, column: str, where: str | None, params: tuple | l
     else:
         cur_v = run(f"SELECT {column} from {table_name} LIMIT 1").fetchone()
 
-    return cur_v[0] if cur_v is not None else 0
+    return cur_v
