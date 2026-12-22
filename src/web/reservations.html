@@ -13,10 +13,62 @@
     <a href="/reservations.html">Mes réservations</a>
     <a href="/about.html">À propos</a>
   </header>
-  <main class="no-reserv-container">
-    <img class="im-0-reserv" src="assets/logo_0_reserv.png">
-    <h1>Vous n'avez aucune réservation</h1>
-    <a href="/reserve.html" class="btn btn-secondary">reserver maintenant</a>
+  <main>
+    <h1>Mes réservations</h1>
+    <h2>À venir</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>date</th>
+          <th>heure</th>
+          <th>lieu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>lundi 42 nov</td>
+          <td>10h</td>
+          <td>Jussieu</td>
+          <td>
+            <button title="annuler la réservation" class="btn btn-icon btn-danger">
+              <img src="/assets/trash.svg" />
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td>mardi 32 dec</td>
+          <td>14h</td>
+          <td>Pantheon</td>
+          <td>
+            <button title="annuler la réservation" class="btn btn-icon btn-danger">
+              <img src="/assets/trash.svg" />
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Historique</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>date</th>
+          <th>heure</th>
+          <th>lieu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>lundi 42 nov</td>
+          <td>10h</td>
+          <td>Jussieu</td>
+        </tr>
+        <tr>
+          <td>mardi 32 dec</td>
+          <td>14h</td>
+          <td>Pantheon</td>
+        </tr>
+      </tbody>
+    </table>
   </main>
 </body>
 </html>

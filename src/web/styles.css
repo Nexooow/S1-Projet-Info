@@ -8,6 +8,14 @@
 
 @font-face {
   font-family: "Poppins";
+  src: url("../assets/fonts/Poppins-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
   src: url("../assets/fonts/Poppins-Bold.woff2") format("woff2");
   font-weight: bold;
   font-style: normal;
@@ -72,6 +80,11 @@ main {
 h1 {
   font-weight: normal;
   font-size: var(--text-1);
+}
+
+h2 {
+  font-weight: 500;
+  font-size: var(--text-2);
 }
 
 .calendar {
@@ -250,4 +263,43 @@ input[type="number"] {
 
 .btn-secondary {
   --_accent-color: var(--secondary-color);
+}
+
+.btn-danger {
+  --_accent-color: var(--danger-color);
+}
+
+.btn-icon {
+  width: 2em;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.btn-icon > img {
+  vertical-align: center;
+  width: 50%;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 0.3rem solid var(--secondary-color);
+  font-weight: normal;
+  padding: 0.8em 2em;
+  text-align: center;
+}
+
+:is(th, td):first-child {
+  text-align: right;
+}
+
+:is(th, td):nth-child(3) {
+  text-align: left;
+}
+
+td:has(.btn-icon) {
+  padding: 0.8em;
 }
