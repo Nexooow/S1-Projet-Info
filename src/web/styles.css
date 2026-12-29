@@ -34,7 +34,7 @@
   --border-size: 0.2rem;
 
   --text-1: clamp(2rem, 6vw, 3rem);
-  --text-2: clamp(1rem, 3vw, 1.5rem);
+  --text-2: clamp(0.9rem, 3vw, 1.5rem);
   --text-3: clamp(0.8rem, 3vw, 1.3rem);
 }
 
@@ -59,7 +59,7 @@ header {
   background: var(--secondary-color);
   padding: 1em 1.5em;
   display: flex;
-  gap: 1.3rem;
+  gap: min(2vw, 1.3rem);
 }
 
 header > a {
@@ -289,7 +289,7 @@ th,
 td {
   border: 0.3rem solid var(--secondary-color);
   font-weight: normal;
-  padding: 0.8em 2em;
+  padding: 0.8em 1.5em;
   text-align: center;
 }
 

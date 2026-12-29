@@ -1,3 +1,5 @@
+const USER_ID = 1;
+
 const popup = document.querySelector("#popup");
 const popupText = document.querySelector("#popup-text");
 const btnConfirmPopup = document.querySelector("#confirm-popup");
@@ -76,7 +78,9 @@ function render_table(reservation_table) {
 
 async function refresh_table() {
   const res = await fetch("/api/reservations");
-  const reservations = await res.json();
+  const reservations = (await res.json()).filter(
+    ({ statut }) => statut !== "ANNULE",
+  );
 
   const reservation_table = get_reservation_table(reservations);
 
@@ -120,7 +124,7 @@ btnConfirmPopup.addEventListener("click", async (e) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      utilisateur_id: 1,
+      utilisateur_id: USER_ID,
       date_debut: startDateISO,
       date_fin: endDateISO,
     }),
