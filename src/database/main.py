@@ -1,7 +1,7 @@
 import sqlite3
 from threading import Lock
 from typing import Any
-from utils import DATABASE_PATH, MIGRATIONS_PATH
+from utils import DATABASE_PATH, MIGRATIONS_PATH, CASIER_ID
 
 DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -216,3 +216,65 @@ def get_value(table_name: str, column: str, where: str | None, params: tuple | l
         cur_v = run(f"SELECT {column} from {table_name} LIMIT 1").fetchone()
 
     return cur_v
+
+# Fonctions utilitaires
+
+def reservation_courante() -> tuple[int, int, str] | None:
+    """
+    Permet de récupérer la réservation actuelle.
+    :return: L'enregistrement de la réservation, composé de son identifiant, de l'identifiant de l'utilisateur et de la date de fin de celle-ci.
+    """
+    return get_value(
+        "reservations", "id, utilisateur_id, date_fin",
+        """
+        casier_id = ?
+        AND statut IN ('ATTENTE', 'EN_COURS')
+        AND datetime(date_debut) <= datetime('now', 'localtime')
+        AND datetime(date_fin) > datetime('now', 'localtime')
+        ORDER BY datetime(date_debut), id
+        """, (CASIER_ID,)
+    )
+
+
+def prochaine_reservation(
+        apres: str | None = None
+) -> tuple[int, int, str] | None:
+    """
+    Permet de récupérer la prochaine réservation, ou la réservation suivant une date donnée.
+    :param apres: Optionnellement, une date au format ISO.
+    :return:
+    """
+    condition_debut = (
+        "datetime(date_debut) > datetime('now', 'localtime')"
+        if apres is None
+        else "datetime(date_debut) >= datetime(?)"
+    )
+    params = (CASIER_ID,) if apres is None else (CASIER_ID, apres)
+    return get_value(
+        "reservations", "id, utilisateur_id, date_debut",
+        f"""
+        casier_id = ?
+          AND statut IN ('ATTENTE', 'EN_COURS')
+          AND datetime(date_fin) > datetime('now', 'localtime')
+          AND {condition_debut}
+        ORDER BY datetime(date_debut), id
+        """, params
+    )
+
+
+def enregistrer_passage(
+    carte_id: int | None,
+    reservation_id: int | None,
+    resultat: str,
+    motif_refus: str | None = None,
+    action: str = "AUCUNE",
+) -> None:
+    run(
+        """
+        INSERT INTO passages_cartes (
+            carte_id, casier_id, reservation_courante_id,
+            resultat, motif_refus, action
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (carte_id, CASIER_ID, reservation_id, resultat, motif_refus, action),
+    )
