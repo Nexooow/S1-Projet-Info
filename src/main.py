@@ -12,7 +12,18 @@ GPIO.setup(MOTOR_PIN, GPIO.OUT)
 if __name__ == "__main__":
 
     main = MainController()
-    uvicorn.run(app)
 
-    main.stop()
-    GPIO.cleanup()
+    # Ajoute au state de fastapi le MainController,
+    # ce qui nous permet d'intéragir avec les "controlleurs" de capteurs depuis les routes API.
+    app.state.main_controller = main
+
+    main.init_loop()
+
+    try:
+        # host sur 0.0.0.0 pour pouvoir y accéder depuis d'autres appareils.
+        uvicorn.run(app, host="0.0.0.0", port=8000)
+    finally:
+        try:
+            main.stop()
+        finally:
+            GPIO.cleanup()
