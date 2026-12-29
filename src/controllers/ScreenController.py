@@ -159,6 +159,8 @@ class ScreenController(SMBus):
         """
         assert len(lines) == 2, f"ScreenController.set_lines: vous devez donner 2 lignes à afficher (vous en avez donné {len(lines)})"
         with self._state_lock:
+            if self.lines_display == lines:
+                return
             self.lines_display = lines
             self.lines_offset = [0, 0]
             self.clear()
