@@ -12,7 +12,10 @@
 <body>
   <header>
     <button title="Déconnexion" class="btn btn-icon">
-      <img src="assets/disconnect_button.svg">
+      <picture class="btn btn-icon">
+        <source srcset="assets/disconnect_button_dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="assets/disconnect_button.svg">
+      </picture>
     </button>
     <a href="/reserve.html">Réserver</a>
     <a href="/reservations.html">Mes réservations</a>

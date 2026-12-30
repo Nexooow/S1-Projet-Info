@@ -83,7 +83,10 @@ function renderTable(tableData, table, delBtn = false) {
       tr.innerHTML += `
 <td>
   <button title="annuler la réservation" data-id="${id}" data-title="annuler la réservation" class="btn btn-icon btn-danger">
-    <img src="assets/trash.svg">
+     <picture class="btn btn-icon">
+        <source srcset="assets/trash_dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="assets/trash.svg">
+      </picture>
   </button>
 </td>
         `;

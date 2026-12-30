@@ -23,13 +23,15 @@
 }
 
 :root {
-  --bg-color: #e8f9fd;
-  --primary-color: #83ff45;
-  --secondary-color: #caeaf2;
-  --tertiary-color: #dcf4f9;
-  --text-color: #224949;
-  --text-faded-color: #92c0c0;
-  --danger-color: #f65555;
+  color-scheme: light dark;
+  
+  --bg-color: light-dark(#e8f9fd, #1D2C2D);
+  --primary-color: light-dark(#83ff45, #418E1A);
+  --secondary-color: light-dark(#caeaf2, #1C2728);
+  --tertiary-color: light-dark(#dcf4f9, #203839);
+  --text-color: light-dark(#224949, #E3F8FD);
+  --text-faded-color: light-dark(#92c0c0, #92C0C0);
+  --danger-color: light-dark(#f65555, #A92020);
 
   --border-size: 0.2rem;
 
@@ -148,7 +150,7 @@ summary:focus-visible {
   margin: 0;
   translate: -50% -50%;
 
-  background: #fff;
+  background: light-dark(#fff, #1a1c1f);
   border: 0;
   border-radius: 2rem;
   width: min(27rem, calc(100% - 7rem));
@@ -251,7 +253,7 @@ input[type="number"] {
   background: color-mix(
     in hsl,
     var(--_accent-color, transparent) 85%,
-    black 15%
+    light-dark(black, white) 15%
   );
 }
 
