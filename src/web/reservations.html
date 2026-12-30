@@ -17,7 +17,12 @@
     <a href="/reservations.html">Mes réservations</a>
     <a href="/about.html">À propos</a>
   </header>
-  <main>
+  <main id="no-reserv-page" class="center-layout" hidden>
+    <img src="assets/logo_0_reserv.png">
+    <h1>Vous n'avez aucune réservation</h1>
+    <a class="btn btn-secondary" href="/reserve.html">réserver maintenant</a>
+  </main>
+  <main id="reserv-page" hidden>
     <h1>Mes réservations</h1>
     <h2>À venir</h2>
     <table id="future-table"></table>

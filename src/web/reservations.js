@@ -1,7 +1,9 @@
-const USER_ID = 1;
+const currentUserID = 1;
 
-const future_table = document.querySelector("#future-table");
-const history_table = document.querySelector("#history-table");
+const noReservPage = document.querySelector("#no-reserv-page");
+const reservPage = document.querySelector("#reserv-page");
+const futureTable = document.querySelector("#future-table");
+const historyTable = document.querySelector("#history-table");
 
 const shortDateFormatter = Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -9,40 +11,43 @@ const shortDateFormatter = Intl.DateTimeFormat("fr-FR", {
   month: "short",
 });
 
-async function refresh_tables() {
+async function refreshTables() {
   const res = await fetch("/api/reservations");
   const json = await res.json();
 
   const reservations = json.filter(
-    ({ utilisateur_id, statut }) =>
-      utilisateur_id === USER_ID && statut !== "ANNULE",
+    ({ utilisateur_id: userID, statut }) =>
+      userID === currentUserID && statut !== "ANNULE",
   );
 
-  const current_date = new Date().toISOString();
+  const currentDate = new Date().toISOString();
 
-  const future_table_data = [];
-  const history_table_data = [];
+  const futureTableData = [];
+  const historyTableData = [];
   reservations.forEach((reserv) => {
-    if (reserv.date_fin > current_date) {
-      future_table_data.push(reserv);
+    const { date_fin: endDate } = reserv;
+    if (endDate > currentDate) {
+      futureTableData.push(reserv);
     } else {
-      history_table_data.push(reserv);
+      historyTableData.push(reserv);
     }
   });
 
   // pour les futures réservations on veut d'abord le plus proche
   // pour les anciennes réservations on veut d'abord le plus récent
-  future_table_data.sort((a, b) => (a.date_debut < b.date_debut ? -1 : 1));
-  render_table(future_table_data, future_table, true);
+  futureTableData.sort((a, b) => (a.date_debut < b.date_debut ? -1 : 1));
+  renderTable(futureTableData, futureTable, true);
 
-  if (history_table.innerHTML === "") {
-    history_table_data.sort((a, b) => (a.date_debut < b.date_debut ? 1 : -1));
-    render_table(history_table_data, history_table);
+  if (historyTable.innerHTML === "") {
+    historyTableData.sort((a, b) => (a.date_debut < b.date_debut ? 1 : -1));
+    renderTable(historyTableData, historyTable);
   }
+
+  return reservations.length === 0;
 }
 
-function render_table(table_data, table, del_button = false) {
-  if (table_data.length === 0) {
+function renderTable(tableData, table, delBtn = false) {
+  if (tableData.length === 0) {
     table.innerHTML = "";
     return;
   }
@@ -60,21 +65,21 @@ function render_table(table_data, table, del_button = false) {
   const tbody = document.createElement("tbody");
   table.append(tbody);
 
-  table_data.forEach(({ date_debut, id }) => {
+  tableData.forEach(({ date_debut: startDate, id }) => {
     const tr = document.createElement("tr");
 
-    const date = new Date(date_debut);
-    const date_indicator = shortDateFormatter.format(date).slice(0, -1);
+    const date = new Date(startDate);
+    const dateIndicator = shortDateFormatter.format(date).slice(0, -1);
     const hour = `${date.getHours()}h`;
     const lieu = "Jussieu";
 
     tr.innerHTML = `
-<td>${date_indicator}</td>
+<td>${dateIndicator}</td>
 <td>${hour}</td>
 <td>${lieu}</td>
     `;
 
-    if (del_button) {
+    if (delBtn) {
       tr.innerHTML += `
 <td>
   <button title="annuler la réservation" data-id="${id}" data-title="annuler la réservation" class="btn btn-icon btn-danger">
@@ -88,19 +93,27 @@ function render_table(table_data, table, del_button = false) {
   });
 }
 
-refresh_tables();
+(async () => {
+  const isEmpty = await refreshTables();
 
-future_table.addEventListener("click", async (e) => {
+  if (isEmpty) {
+    noReservPage.hidden = false;
+  } else {
+    reservPage.hidden = false;
+  }
+})();
+
+futureTable.addEventListener("click", async (e) => {
   // si l'image est cliquée au lieu du bouton il faut remonter jusqu'à lui
-  const reserv_id = e.target.dataset.id ?? e.target.parentElement.dataset.id;
+  const reservID = e.target.dataset.id ?? e.target.parentElement.dataset.id;
 
-  if (!reserv_id) return;
+  if (!reservID) return;
 
-  const res = await fetch(`/api/reservations/${reserv_id}`, {
+  const res = await fetch(`/api/reservations/${reservID}`, {
     method: "DELETE",
   });
 
   if (!res.ok) alert("Impossible d'annuler ce créneau");
 
-  refresh_tables();
+  refreshTables();
 });

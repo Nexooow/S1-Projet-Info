@@ -1,4 +1,4 @@
-const USER_ID = 1;
+const currentUserID = 1;
 
 const popup = document.querySelector("#popup");
 const popupText = document.querySelector("#popup-text");
@@ -18,15 +18,15 @@ const longDateFormatter = new Intl.DateTimeFormat("fr-FR", {
   hour: "numeric",
 });
 
-function get_reservation_table(reservations) {
+function getReservationTable(reservations) {
   const res = [...new Array(4)].map(() => new Array(11).fill(false));
-  const current_hour = new Date().getHours();
+  const currentHour = new Date().getHours();
 
   // date utilisée pour calculer la distance en jour avec une réservation
-  const current_date = new Date();
-  current_date.setHours(7);
+  const currentDate = new Date();
+  currentDate.setHours(7);
 
-  for (let hour = 8; hour < current_hour && hour <= 18; hour++) {
+  for (let hour = 8; hour < currentHour && hour <= 18; hour++) {
     res[0][hour - 8] = true;
   }
 
@@ -34,29 +34,27 @@ function get_reservation_table(reservations) {
     const start = new Date(reservation.date_debut);
     const end = new Date(reservation.date_fin);
 
-    const day_index = Math.floor(
-      (start - current_date) / (1000 * 60 * 60 * 24),
-    );
+    const dayIndex = Math.floor((start - currentDate) / (1000 * 60 * 60 * 24));
 
-    if (day_index < 0 || day_index > 3) return;
+    if (dayIndex < 0 || dayIndex > 3) return;
 
-    const first_hour = start.getHours();
-    const last_hour = end.getHours();
+    const firstHour = start.getHours();
+    const lastHour = end.getHours();
 
-    for (let hour = first_hour; hour <= last_hour; hour++) {
-      if (8 <= hour && hour <= 18) res[day_index][hour - 8] = true;
+    for (let hour = firstHour; hour <= lastHour; hour++) {
+      if (8 <= hour && hour <= 18) res[dayIndex][hour - 8] = true;
     }
   });
 
   return res;
 }
 
-function render_table(reservation_table) {
+function renderTable(reservationTable) {
   calendar.innerHTML = "";
 
-  for (let date_index = 0; date_index < 4; date_index++) {
+  for (let dateIndex = 0; dateIndex < 4; dateIndex++) {
     const date = new Date();
-    date.setDate(date.getDate() + date_index);
+    date.setDate(date.getDate() + dateIndex);
 
     const dayContainer = document.createElement("div");
     dayContainer.classList.add("day");
@@ -75,7 +73,7 @@ function render_table(reservation_table) {
       btn.dataset.hour = hour + 8;
       btn.textContent = `${hour + 8}h`;
 
-      if (reservation_table[date_index][hour]) btn.disabled = true;
+      if (reservationTable[dateIndex][hour]) btn.disabled = true;
 
       dayContainer.append(btn);
     }
@@ -84,20 +82,20 @@ function render_table(reservation_table) {
   }
 }
 
-async function refresh_table() {
+async function refreshTable() {
   const res = await fetch("/api/reservations");
   const reservations = (await res.json()).filter(
     ({ statut }) => statut !== "ANNULE",
   );
 
-  const reservation_table = get_reservation_table(reservations);
+  const reservationTable = getReservationTable(reservations);
 
-  render_table(reservation_table);
+  renderTable(reservationTable);
 }
 
-refresh_table();
+refreshTable();
 // recharge le tableau des reservations toutes les 5 minutes
-setInterval(refresh_table, 1000 * 60 * 5);
+setInterval(refreshTable, 1000 * 60 * 5);
 
 calendar.addEventListener("click", (e) => {
   const btn = e.target;
@@ -132,7 +130,7 @@ btnConfirmPopup.addEventListener("click", async (e) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      utilisateur_id: USER_ID,
+      utilisateur_id: currentUserID,
       date_debut: startDateISO,
       date_fin: endDateISO,
     }),
@@ -142,5 +140,5 @@ btnConfirmPopup.addEventListener("click", async (e) => {
     alert("Impossible de réserver ce créneau");
   }
 
-  refresh_table();
+  refreshTable();
 });
