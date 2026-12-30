@@ -9,13 +9,15 @@
 </head>
 <body>
   <main>
-    <form class="container invalid" action="/reservations.html">
+    <form class="container" action="/reservations.html">
       <h1>Connectez vous</h1>
-      <label for="id">identifiant</label>
-      <input name="id" id="id" type="text" required/>
+      <label for="email">adresse e-mail</label>
+      <input name="email" id="email" type="email" required/>
       <label for="password">mot de passe</label>
       <input name="password" id="password" type="password" required/>
+      <!--
       <small>Identifiant ou mot de passe incorrect</small>
+      -->
       <button class="btn btn-primary" type="submit">confirmer</button>
       <p>Pas encore de compte ? <a href="/signup.html">Inscrivez-vous</a></p>
     </form>

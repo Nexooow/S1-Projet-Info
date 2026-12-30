@@ -9,19 +9,23 @@
 </head>
 <body>
   <main>
-    <form class="container invalid" action="/reservations.html">
+    <form class="container" action="/reservations.html">
       <h1>Inscrivez vous</h1>
-      <label for="id">identifiant</label>
-      <input name="id" id="id" type="text" required/>
-      <label for="ine">numéro d'étudiant</label>
-      <input name="ine" id="ine" type="number" required/>
+      <label for="nom">nom</label>
+      <input name="nom" id="nom" type="text" required/>
+      <label for="prenom">prenom</label>
+      <input name="prenom" id="prenom" type="text" required/>
+      <label for="email">adresse e-mail</label>
+      <input name="email" id="email" type="email" required/>
       <label for="password">mot de passe</label>
       <input name="password" id="password" type="password" required/>
+      <!-- potentiellement remplacé avec l'api
       <label for="password_confirm">confirmez mot de passe</label>
       <input name="password_confirm" id="password_confirm" type="password" required/>
       <small>Veuillez remplir toutes les cases</small>
       <small>Le numéro d'étudiant n'est pas conforme</small>
       <small>Les mots de passe ne correspondent pas</small>
+      -->
       <button class="btn btn-primary" type="submit">confirmer</button>
 	  </form>
   </main>

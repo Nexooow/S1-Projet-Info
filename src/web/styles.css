@@ -206,6 +206,7 @@ input {
   border: solid var(--border-size) var(--_accent-color);
   padding-inline: 0.4em;
   color: var(--_accent-color);
+  background: light-dark(#fff, #1a1c1f);
 }
 
 input:focus-visible {
