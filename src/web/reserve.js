@@ -20,23 +20,31 @@ const longDateFormatter = new Intl.DateTimeFormat("fr-FR", {
 
 function get_reservation_table(reservations) {
   const res = [...new Array(4)].map(() => new Array(11).fill(false));
+  const current_hour = new Date().getHours();
+
+  // date utilisée pour calculer la distance en jour avec une réservation
+  const current_date = new Date();
+  current_date.setHours(7);
+
+  for (let hour = 8; hour < current_hour && hour <= 18; hour++) {
+    res[0][hour - 8] = true;
+  }
 
   reservations.forEach((reservation) => {
     const start = new Date(reservation.date_debut);
     const end = new Date(reservation.date_fin);
 
-    const current_date = new Date().getDate();
+    const day_index = Math.floor(
+      (start - current_date) / (1000 * 60 * 60 * 24),
+    );
 
-    const res_date = start.getDate();
-
-    if (res_date - current_date < 0 || res_date - current_date > 3) return;
+    if (day_index < 0 || day_index > 3) return;
 
     const first_hour = start.getHours();
     const last_hour = end.getHours();
 
     for (let hour = first_hour; hour <= last_hour; hour++) {
-      if (8 <= hour && hour <= 18)
-        res[res_date - current_date][hour - 8] = true;
+      if (8 <= hour && hour <= 18) res[day_index][hour - 8] = true;
     }
   });
 
