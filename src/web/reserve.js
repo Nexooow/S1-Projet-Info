@@ -111,7 +111,7 @@ calendar.addEventListener("click", (e) => {
   const formattedDate = longDateFormatter.format(date);
 
   popup.dataset.date = date.toISOString();
-  popupText.textContent = `Confirmer votre réservation pour ${formattedDate}`;
+  popupText.textContent = `Confirmez votre réservation pour ${formattedDate} pour 1 h`;
   popup.showModal();
 });
 
