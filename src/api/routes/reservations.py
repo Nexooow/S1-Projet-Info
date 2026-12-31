@@ -1,13 +1,14 @@
 import datetime as dt
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, model_validator
 
+from api.auth import utilisateur_courant
 from utils.constants import CASIER_ID
 from database import main as db
 
-api_router = APIRouter(prefix="/api/reservations", tags=["reservations"])
+reservations_router = APIRouter(prefix="/api/reservations", tags=["reservations"])
 
 class ReservationIn(BaseModel):
     utilisateur_id: int = Field(gt=0)
@@ -29,27 +30,43 @@ class ReservationOut(BaseModel):
     date_fin: dt.datetime
     statut: str
 
-@api_router.get("", response_model=list[ReservationOut])
-def get_reservations():
-    cur_fetch = db.get_values("reservations","id,utilisateur_id,date_debut,date_fin,statut"
-                              , where="statut = ?", params=("EN_COURS",), order_by="date_debut")
+@reservations_router.get("", response_model=list[ReservationOut])
+def get_reservations(
+    utilisateur: dict[str, int | str] = Depends(utilisateur_courant),
+):
+    print(utilisateur)
+    cur_fetch = db.get_values(
+        "reservations",
+        "id,utilisateur_id,date_debut,date_fin,statut",
+        where="utilisateur_id = ? AND statut IN ('ATTENTE', 'EN_COURS')",
+        params=(utilisateur["id"],),
+        order_by="date_debut",
+    )
     return [
         {
             "id": r[0],
             "utilisateur_id": r[1],
-            "date_debut": r[3],
-            "date_fin": r[4],
-            "statut": r[5],
+            "date_debut": r[2],
+            "date_fin": r[3],
+            "statut": r[4],
         }
         for r in cur_fetch
     ]
 
-@api_router.post(
+@reservations_router.post(
     "",
     response_model=ReservationOut,
     status_code=status.HTTP_201_CREATED
 )
-def add_reservation(reservation: ReservationIn):
+def add_reservation(
+    reservation: ReservationIn,
+    utilisateur: dict[str, int | str] = Depends(utilisateur_courant),
+):
+    if reservation.utilisateur_id != utilisateur["id"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous ne pouvez réserver que pour votre propre compte.",
+        )
 
     date_debut = reservation.date_debut.isoformat(sep=" ")
     date_fin = reservation.date_fin.isoformat(sep=" ")
@@ -100,19 +117,23 @@ def add_reservation(reservation: ReservationIn):
         )
 
 
-@api_router.delete(
+@reservations_router.delete(
     "/{reservation_id}",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def cancel_reservation(reservation_id: int):
+def cancel_reservation(
+    reservation_id: int,
+    utilisateur: dict[str, int | str] = Depends(utilisateur_courant),
+):
     cursor = db.run(
         """
         UPDATE reservations
         SET statut = 'ANNULE'
         WHERE id = ?
+        AND utilisateur_id = ?
         AND statut IN ('ATTENTE', 'EN_COURS')
         """,
-        (reservation_id,)
+        (reservation_id, utilisateur["id"])
     )
 
     if cursor.rowcount == 0:

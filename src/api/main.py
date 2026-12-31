@@ -1,10 +1,14 @@
 import uvicorn
+from fastapi import FastAPI
 
-from fastapi import FastAPI, Request
-from api.routes import api_router
+from api.routes.admin import admin_router
+from api.routes.auth import auth_router
+from api.routes.reservations import reservations_router
 
 app = FastAPI()
-app.include_router(api_router)
+app.include_router(auth_router)
+app.include_router(reservations_router)
+app.include_router(admin_router)
 
 app.frontend("/", directory="src/web/")
 

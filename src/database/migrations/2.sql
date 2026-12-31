@@ -1,3 +1,8 @@
-INSERT OR IGNORE INTO cartes (uid, actif) VALUES (732971123642, 1);
-INSERT OR IGNORE INTO cartes (uid, actif) VALUES (861585647221, 1);
-INSERT OR IGNORE INTO cartes (uid, actif) VALUES (738187674650, 0);
+CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash TEXT UNIQUE NOT NULL,
+    user_id INTEGER NOT NULL,
+    expires_at DATETIME NOT NULL,
+
+    FOREIGN KEY (user_id) REFERENCES utilisateurs(id)
+);
