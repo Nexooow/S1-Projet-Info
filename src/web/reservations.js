@@ -1,5 +1,8 @@
 const currentUserID = 1;
 
+const popup = document.querySelector("#popup");
+const btnConfirmPopup = document.querySelector("#confirm-popup");
+const popupText = document.querySelector("#popup-text");
 const noReservPage = document.querySelector("#no-reserv-page");
 const reservPage = document.querySelector("#reserv-page");
 const futureTable = document.querySelector("#future-table");
@@ -9,6 +12,13 @@ const shortDateFormatter = Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
   day: "numeric",
   month: "short",
+});
+
+const longDateFormatter = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "numeric",
 });
 
 async function refreshTables() {
@@ -82,8 +92,14 @@ function renderTable(tableData, table, delBtn = false) {
     if (delBtn) {
       tr.innerHTML += `
 <td>
-  <button title="annuler la réservation" data-id="${id}" data-title="annuler la réservation" class="btn btn-icon btn-danger">
-     <picture class="btn btn-icon">
+  <button
+      title="annuler la réservation"
+      data-date="${date.toISOString()}"
+      data-id="${id}"
+      data-title="annuler la réservation"
+      class="btn btn-icon btn-danger"
+  >
+     <picture>
         <source srcset="assets/trash_dark.svg" media="(prefers-color-scheme: dark)">
         <img src="assets/trash.svg">
       </picture>
@@ -91,7 +107,6 @@ function renderTable(tableData, table, delBtn = false) {
 </td>
         `;
     }
-
     tbody.append(tr);
   });
 }
@@ -108,15 +123,36 @@ function renderTable(tableData, table, delBtn = false) {
 
 futureTable.addEventListener("click", async (e) => {
   // si l'image est cliquée au lieu du bouton il faut remonter jusqu'à lui
-  const reservID = e.target.dataset.id ?? e.target.parentElement.dataset.id;
+  const reservID =
+    e.target.dataset.id ??
+    e.target.parentElement.dataset.id ??
+    e.target.parentElement.parentElement.dataset.id;
+  const dateISO =
+    e.target.dataset.date ??
+    e.target.parentElement.dataset.date ??
+    e.target.parentElement.parentElement.dataset.date;
 
   if (!reservID) return;
 
-  const res = await fetch(`/api/reservations/${reservID}`, {
+  const date = new Date(dateISO);
+  const formattedDate = longDateFormatter.format(date);
+
+  popup.showModal();
+
+  popup.dataset.id = reservID;
+  popupText.textContent = `Confirmez l'annulation votre réservation pour ${formattedDate}`;
+});
+
+btnConfirmPopup.addEventListener("click", async (e) => {
+  const id = e.target.commandForElement.dataset.id;
+
+  const res = await fetch(`/api/reservations/${id}`, {
     method: "DELETE",
   });
 
-  if (!res.ok) alert("Impossible d'annuler ce créneau");
+  if (!res.ok) {
+    alert("Impossible de réserver ce créneau");
+  }
 
   refreshTables();
 });

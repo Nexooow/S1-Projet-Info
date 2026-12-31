@@ -11,7 +11,7 @@
 <body>
   <header>
     <button title="Déconnexion" class="btn btn-icon">
-      <picture class="btn btn-icon">
+      <picture>
         <source srcset="assets/disconnect_button_dark.svg" media="(prefers-color-scheme: dark)">
         <img src="assets/disconnect_button.svg">
       </picture>
@@ -20,6 +20,14 @@
     <a href="/reservations.html">Mes réservations</a>
     <a href="/about.html">À propos</a>
   </header>
+  <dialog class="popup" id="popup">
+    <!-- le texte est mis à jour en javascript -->
+    <h1 id="popup-text">Annulez votre réservation pour vendredi 12 nov à 12h</h1>
+    <div class="popup-btn-wrapper">
+      <button class="btn" commandfor="popup" command="close">refuser</button>
+      <button class="btn btn-danger" id="confirm-popup" commandfor="popup" command="close">confirmer</button>
+    </div>
+  </dialog>
   <main id="no-reserv-page" class="center-layout" hidden>
     <img src="assets/logo_0_reserv.png">
     <h1>Vous n'avez aucune réservation</h1>

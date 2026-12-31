@@ -11,7 +11,7 @@
 <body>
   <header>
     <button title="Déconnexion" class="btn btn-icon">
-      <picture class="btn btn-icon">
+      <picture>
         <source srcset="assets/disconnect_button_dark.svg" media="(prefers-color-scheme: dark)">
         <img src="assets/disconnect_button.svg">
       </picture>
@@ -22,7 +22,7 @@
   </header>
   <dialog class="popup" id="popup">
     <!-- le texte est mis à jour en javascript -->
-    <h1 id="popup-text">Confirmer votre réservation pour vendredi 12 nov à 12h</h1>
+    <h1 id="popup-text">Confirmez votre réservation pour vendredi 12 novembre à 12 h pour 1 h</h1>
     <div class="popup-btn-wrapper">
       <button class="btn" commandfor="popup" command="close">refuser</button>
       <button class="btn btn-primary" id="confirm-popup" commandfor="popup" command="close">confirmer</button>
