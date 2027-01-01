@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes réservations</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="reservations.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/login.html" title="Déconnexion" class="btn btn-icon">
+      <picture>
+        <source srcset="assets/disconnect_button_dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="assets/disconnect_button.svg">
+      </picture>
+    </a>
+    <a href="/reserve.html">Réserver</a>
+    <a href="/reservations.html">Mes réservations</a>
+    <a href="/about.html">À propos</a>
+  </header>
+  <dialog class="popup" id="popup">
+    <!-- le texte est mis à jour en javascript -->
+    <h1 id="popup-text">Annulez votre réservation pour vendredi 12 nov à 12h</h1>
+    <div class="popup-btn-wrapper">
+      <button class="btn" commandfor="popup" command="close">refuser</button>
+      <button class="btn btn-danger" id="confirm-popup" commandfor="popup" command="close">confirmer</button>
+    </div>
+  </dialog>
+  <main id="no-reserv-page" class="center-layout" hidden>
+    <img src="assets/logo_0_reserv.png">
+    <h1>Vous n'avez aucune réservation</h1>
+    <a class="btn btn-secondary" href="/reserve.html">réserver maintenant</a>
+  </main>
+  <main id="reserv-page" hidden>
+    <h1>Mes réservations</h1>
+    <h2>À venir</h2>
+    <table id="future-table"></table>
+    <h2>Historique</h2>
+    <table id="history-table"></table>
+  </main>
+</body>
+</html>

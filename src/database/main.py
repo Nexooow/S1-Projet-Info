@@ -15,7 +15,8 @@ for migration_path in sorted(MIGRATIONS_PATH.glob("*.sql")):
         connection.executescript(migration_file.read())
 connection.commit()
 
-def run(request: str, params = ()) -> sqlite3.Cursor:
+
+def run(request: str, params=()) -> sqlite3.Cursor:
     """
     Execute une requête SQL avec ses paramètres optionnels, valide la modification et retourne le curseur.
 
@@ -30,9 +31,9 @@ def run(request: str, params = ()) -> sqlite3.Cursor:
         cursor = connection.execute(request, params)
         connection.commit()
         return cursor
-    
-def get_columns(table_name:str)->list:
-    
+
+
+def get_columns(table_name: str) -> list:
     """Retourne la liste des colonnes d'une table.
 
     Args:
@@ -40,11 +41,14 @@ def get_columns(table_name:str)->list:
 
     Returns:
         list: Liste des colonnes d'une table.
-    """    
+    """
     if not isinstance(table_name, str) or not table_name.strip():
         raise ValueError("Table Name is invalid")
-    
+
     cur = run(f"PRAGMA table_info({table_name})")
+
+    return cur
+
 
 def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
     """Ajoute une Cellule a la base de donnée.
@@ -67,18 +71,21 @@ def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
         raise ValueError("Values is invalid")
 
     columns = get_columns(table_name=table_name)
-    columns = [column for column in columns if column !="id"]
+    columns = [column for column in columns if column != "id"]
 
     if len(columns) != len(values):
         raise ValueError("Number of values does not match columns")
-    
-    column_name = ",".join(columns)
+
+    column_name = ",".join([col[1] for col in columns])
     place_holder = ",".join(["?" for _ in values])
     query = f"INSERT INTO {table_name} ({column_name}) VALUES ({place_holder})"
 
-    return run(query, params = values)
+    return run(query, params=values)
 
-def delete_cells(table_name: str, where: str, params: tuple | list = ()) -> sqlite3.Cursor:
+
+def delete_cells(
+    table_name: str, where: str, params: tuple | list = ()
+) -> sqlite3.Cursor:
     """
     Supprime plusieurs cellules.
 
@@ -103,6 +110,7 @@ def delete_cells(table_name: str, where: str, params: tuple | list = ()) -> sqli
     query = f"DELETE FROM {table_name} where {where}"
 
     return run(query, params)
+
 
 def delete_one_cell(table_name: str, column: str, value: Any) -> sqlite3.Cursor:
     """
@@ -131,6 +139,7 @@ def delete_one_cell(table_name: str, column: str, value: Any) -> sqlite3.Cursor:
 
     return delete_cells(table_name, f"{column} = ?", params=(value,))
 
+
 def count(table_name: str, where: str | None, params: tuple | list = ()) -> int:
     """
     Permet de compter le nombre de cellule respectant les contraintes imposé par les paramètres de la fonction.
@@ -158,7 +167,14 @@ def count(table_name: str, where: str | None, params: tuple | list = ()) -> int:
     row = cur.fetchone()
     return row[0] if row is not None else 0
 
-def get_values(table_name: str, column: str, where: str | None = None, params: tuple | list = (), order_by : str | None = None) -> list[Any]:
+
+def get_values(
+    table_name: str,
+    column: str,
+    where: str | None = None,
+    params: tuple | list = (),
+    order_by: str | None = None,
+) -> list[Any]:
     """
     Permet de selectionner toutes les valeurs respectant la contrainte donné en paramètre de la fonction.
 
@@ -184,11 +200,15 @@ def get_values(table_name: str, column: str, where: str | None = None, params: t
     if isinstance(where, str) and where.strip():
         query += f" WHERE {where}"
     if isinstance(order_by, str) and order_by.strip():
-        query += f" ORDER BY {order_by}" 
-    cur = run(query,params=params)
+        query += f" ORDER BY {order_by}"
+
+    cur = run(query, params=params)
     return cur.fetchall()
 
-def get_value(table_name: str, column: str, where: str | None, params: tuple | list = ()) -> Any:
+
+def get_value(
+    table_name: str, column: str, where: str | None, params: tuple | list = ()
+) -> Any:
     """Permet de selectionner une valeur respectant la contrainte données en paramètre de la fonction.
 
     Args:
@@ -211,13 +231,17 @@ def get_value(table_name: str, column: str, where: str | None, params: tuple | l
         raise ValueError("Column Name is invalid")
 
     if isinstance(where, str) and where.strip():
-        cur_v = run(f"SELECT {column} from {table_name} WHERE {where} LIMIT 1", params=params).fetchone()
+        cur_v = run(
+            f"SELECT {column} from {table_name} WHERE {where} LIMIT 1", params=params
+        ).fetchone()
     else:
         cur_v = run(f"SELECT {column} from {table_name} LIMIT 1").fetchone()
 
     return cur_v
 
+
 # Fonctions utilitaires
+
 
 def reservation_courante() -> tuple[int, int, str] | None:
     """
@@ -225,20 +249,20 @@ def reservation_courante() -> tuple[int, int, str] | None:
     :return: L'enregistrement de la réservation, composé de son identifiant, de l'identifiant de l'utilisateur et de la date de fin de celle-ci.
     """
     return get_value(
-        "reservations", "id, utilisateur_id, date_fin",
+        "reservations",
+        "id, utilisateur_id, date_fin",
         """
         casier_id = ?
         AND statut IN ('ATTENTE', 'EN_COURS')
         AND datetime(date_debut) <= datetime('now', 'localtime')
         AND datetime(date_fin) > datetime('now', 'localtime')
         ORDER BY datetime(date_debut), id
-        """, (CASIER_ID,)
+        """,
+        (CASIER_ID,),
     )
 
 
-def prochaine_reservation(
-        apres: str | None = None
-) -> tuple[int, int, str] | None:
+def prochaine_reservation(apres: str | None = None) -> tuple[int, int, str] | None:
     """
     Permet de récupérer la prochaine réservation, ou la réservation suivant une date donnée.
     :param apres: Optionnellement, une date au format ISO.
@@ -251,14 +275,16 @@ def prochaine_reservation(
     )
     params = (CASIER_ID,) if apres is None else (CASIER_ID, apres)
     return get_value(
-        "reservations", "id, utilisateur_id, date_debut",
+        "reservations",
+        "id, utilisateur_id, date_debut",
         f"""
         casier_id = ?
           AND statut IN ('ATTENTE', 'EN_COURS')
           AND datetime(date_fin) > datetime('now', 'localtime')
           AND {condition_debut}
         ORDER BY datetime(date_debut), id
-        """, params
+        """,
+        params,
     )
 
 
@@ -278,3 +304,4 @@ def enregistrer_passage(
         """,
         (carte_id, CASIER_ID, reservation_id, resultat, motif_refus, action),
     )
+    return cur_v[0] if cur_v is not None else 0

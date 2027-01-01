@@ -10,6 +10,7 @@ from database import main as db
 
 reservations_router = APIRouter(prefix="/api/reservations", tags=["reservations"])
 
+
 class ReservationIn(BaseModel):
     utilisateur_id: int = Field(gt=0)
     date_debut: dt.datetime
@@ -18,10 +19,9 @@ class ReservationIn(BaseModel):
     @model_validator(mode="after")
     def verifier_dates(self):
         if self.date_fin <= self.date_debut:
-            raise ValueError(
-                "La date de fin doit être posterieure à la date de début."
-            )
+            raise ValueError("La date de fin doit être posterieure à la date de début.")
         return self
+
 
 class ReservationOut(BaseModel):
     id: int
@@ -30,16 +30,15 @@ class ReservationOut(BaseModel):
     date_fin: dt.datetime
     statut: str
 
+
 @reservations_router.get("", response_model=list[ReservationOut])
 def get_reservations(
     utilisateur: dict[str, int | str] = Depends(utilisateur_courant),
 ):
-    print(utilisateur)
     cur_fetch = db.get_values(
         "reservations",
         "id,utilisateur_id,date_debut,date_fin,statut",
-        where="utilisateur_id = ? AND statut IN ('ATTENTE', 'EN_COURS')",
-        params=(utilisateur["id"],),
+        where="statut IN ('ATTENTE', 'EN_COURS')",
         order_by="date_debut",
     )
     return [
@@ -53,10 +52,9 @@ def get_reservations(
         for r in cur_fetch
     ]
 
+
 @reservations_router.post(
-    "",
-    response_model=ReservationOut,
-    status_code=status.HTTP_201_CREATED
+    "", response_model=ReservationOut, status_code=status.HTTP_201_CREATED
 )
 def add_reservation(
     reservation: ReservationIn,
@@ -73,34 +71,47 @@ def add_reservation(
 
     try:
         # Pour savoir si y'a des reservation dans la même période.
-        count_resa = db.count("reservations","casier_id = ? AND statut IN ('ATTENTE', 'EN_COURS') AND date_debut < ? AND date_fin > ?",params=(
-            CASIER_ID,
-            date_fin,
-            date_debut,
-        ))
+        count_resa = db.count(
+            "reservations",
+            "casier_id = ? AND statut IN ('ATTENTE', 'EN_COURS') AND date_debut < ? AND date_fin > ?",
+            params=(
+                CASIER_ID,
+                date_fin,
+                date_debut,
+            ),
+        )
 
         if count_resa > 0:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Ce casier est déjà réservé sur cette période."
+                detail="Ce casier est déjà réservé sur cette période.",
             )
 
         # On doit vérifier si l'user est dans la base.
-        user = db.get_values("utilisateurs","id",where="id = ?",params=(reservation.utilisateur_id,))
+        user = list(
+            db.get_values(
+                "utilisateurs",
+                "id",
+                where="id = ?",
+                params=(reservation.utilisateur_id,),
+            )
+        )
         if not user:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Utilisateur introuvable."
+                status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable."
             )
 
-        #* On peut verifier l'existence d'un casier et si le casier est actif casier,
-        #* Mais puisque nous disposons d'un unique casier on peut s'en passer.
+        # * On peut verifier l'existence d'un casier et si le casier est actif casier,
+        # * Mais puisque nous disposons d'un unique casier on peut s'en passer.
 
         # Ajout de la cellule de reservation :
-        cursor = db.run("""
+        cursor = db.run(
+            """
             INSERT INTO reservations (utilisateur_id, casier_id, date_debut, date_fin, statut)
             VALUES (?, ?, ?, ?, ?)
-        """, [reservation.utilisateur_id, CASIER_ID, date_debut, date_fin, "ATTENTE"])
+        """,
+            [reservation.utilisateur_id, CASIER_ID, date_debut, date_fin, "ATTENTE"],
+        )
 
         return {
             "id": cursor.lastrowid,
@@ -113,14 +124,11 @@ def add_reservation(
     except sqlite3.IntegrityError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Impossible de créer cette réservation."
+            detail="Impossible de créer cette réservation.",
         )
 
 
-@reservations_router.delete(
-    "/{reservation_id}",
-    status_code=status.HTTP_204_NO_CONTENT
-)
+@reservations_router.delete("/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
 def cancel_reservation(
     reservation_id: int,
     utilisateur: dict[str, int | str] = Depends(utilisateur_courant),
@@ -133,11 +141,11 @@ def cancel_reservation(
         AND utilisateur_id = ?
         AND statut IN ('ATTENTE', 'EN_COURS')
         """,
-        (reservation_id, utilisateur["id"])
+        (reservation_id, utilisateur["id"]),
     )
 
     if cursor.rowcount == 0:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Réservation introuvable ou déjà terminée."
+            detail="Réservation introuvable ou déjà terminée.",
         )

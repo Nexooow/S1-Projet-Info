@@ -1,6 +1,5 @@
 fastapi
 uvicorn
-jinja2
 pydantic
 mfrc522
 smbus2

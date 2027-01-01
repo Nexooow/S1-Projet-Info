@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="login.js" defer></script>
+</head>
+<body>
+  <main>
+    <form class="container" id="login-form">
+      <h1>Connectez vous</h1>
+      <label for="email">adresse e-mail</label>
+      <input name="email" id="email" type="email" required/>
+      <label for="password">mot de passe</label>
+      <input name="password" id="password" type="password" required/>
+      <!-- potentiellement remplacé avec l'api
+      <small>Identifiant ou mot de passe incorrect</small>
+      -->
+      <button class="btn btn-primary" type="submit">confirmer</button>
+      <p>Pas encore de compte&nbsp;? <a href="/signup.html">Inscrivez-vous</a></p>
+    </form>
+  </main>
+</body>
+</html>

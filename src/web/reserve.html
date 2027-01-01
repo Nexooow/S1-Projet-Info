@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réserver</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="reserve.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/login.html" title="Déconnexion" class="btn btn-icon">
+      <picture>
+        <source srcset="assets/disconnect_button_dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="assets/disconnect_button.svg">
+      </picture>
+    </a>
+    <a href="/reserve.html">Réserver</a>
+    <a href="/reservations.html">Mes réservations</a>
+    <a href="/about.html">À propos</a>
+  </header>
+  <dialog class="popup" id="popup">
+    <!-- le texte est mis à jour en javascript -->
+    <h1 id="popup-text">Confirmez votre réservation pour vendredi 12 novembre à 12 h pour 1 h</h1>
+    <div class="popup-btn-wrapper">
+      <button class="btn" commandfor="popup" command="close">refuser</button>
+      <button class="btn btn-primary" id="confirm-popup" commandfor="popup" command="close">confirmer</button>
+    </div>
+  </dialog>
+  <main>
+    <h1>Réservez votre casier</h1>
+    <section id="calendar" class="calendar">
+      Chargement...
+    </section>
+  </main>
+</body>
+</html>
