@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Admin</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+  >
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body x-data="{
+    token: null,
+    statut: null,
+    async fetchRoute(route, method='GET') {
+      const res = await fetch('/api/admin/' + route, {
+        method,
+        headers: { 'Authorization': 'Bearer ' + this.token }
+      });
+      const json = await res.json();
+      return json
+    },
+  }"
+  x-init="
+    token = localStorage.getItem('access_token');
+    statut = await fetchRoute('statut');
+  "
+>
+  <button @click="statut = await fetchRoute('statut')">Actualiser données</button>
+  <div x-show="statut">
+    identifiant : <label x-text="statut.identifiant">Chargement...</label>
+    casier ouvert : <label x-text="statut.ouvert">Chargement...</label>
+    casier reserve : <label x-text="statut.reserve">Chargement...</label>
+
+    <button
+      @click="fetchRoute('fermer_porte', 'POST');statut = await fetchRoute('statut')"
+      x-show="statut.ouvert"
+    >fermer porte</button>
+    <button
+      @click="fetchRoute('ouvrir_porte', 'POST');statut = await fetchRoute('statut')"
+      x-show="!statut.ouvert"
+    >ouvrir porte</button>
+  </div>
+</body>
+</html>
