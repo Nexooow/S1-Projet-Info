@@ -8,6 +8,8 @@ from api.auth import utilisateur_courant
 from utils.constants import CASIER_ID
 from database import main as db
 
+from datetime import datetime, timezone, timedelta
+
 reservations_router = APIRouter(prefix="/api/reservations", tags=["reservations"])
 
 
@@ -29,6 +31,14 @@ class ReservationOut(BaseModel):
     date_debut: dt.datetime
     date_fin: dt.datetime
     statut: str
+
+
+def isoformat_js(dt: datetime):
+    return (
+        dt.astimezone(timezone.utc)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
 
 
 @reservations_router.get("", response_model=list[ReservationOut])
@@ -71,7 +81,7 @@ def add_reservation(
 
     try:
         # Pour savoir si y'a des reservation dans la même période.
-        count_resa = db.count(
+        count_resa_casier = db.count(
             "reservations",
             "casier_id = ? AND statut IN ('ATTENTE', 'EN_COURS') AND date_debut < ? AND date_fin > ?",
             params=(
@@ -81,11 +91,35 @@ def add_reservation(
             ),
         )
 
-        if count_resa > 0:
+        if count_resa_casier > 0:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Ce casier est déjà réservé sur cette période.",
             )
+
+        try:
+            # Pour savoir si l'utilisateur a atteint la limite de reservations (5)
+            date_actuelle = isoformat_js(datetime.now() - timedelta(days=1))
+            count_resa_utilisateur = db.count(
+                "reservations",
+                "utilisateur_id = ? AND statut IN ('ATTENTE', 'EN_COURS') AND date_debut >= ?",
+                params=(
+                    utilisateur['id'],
+                    date_actuelle,
+                ),
+            )
+
+            if count_resa_utilisateur >= 5:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Vous avez déjà atteint la limite de réservation pour les prochains jours.",
+                )
+            
+        except sqlite3.IntegrityError:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Impossible de créer cette réservation.",
+                )
 
         # On doit vérifier si l'user est dans la base.
         user = list(
@@ -100,6 +134,7 @@ def add_reservation(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable."
             )
+    
 
         # * On peut verifier l'existence d'un casier et si le casier est actif casier,
         # * Mais puisque nous disposons d'un unique casier on peut s'en passer.
