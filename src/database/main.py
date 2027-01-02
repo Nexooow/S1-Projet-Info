@@ -47,7 +47,7 @@ def get_columns(table_name: str) -> list:
 
     cur = run(f"PRAGMA table_info({table_name})")
 
-    return cur
+    return cur.fetchall()
 
 
 def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
@@ -71,7 +71,7 @@ def add_cell(table_name: str, values: list) -> sqlite3.Cursor:
         raise ValueError("Values is invalid")
 
     columns = get_columns(table_name=table_name)
-    columns = [column for column in columns if column != "id"]
+    columns = [column for column in columns if column[1] != "id"]
 
     if len(columns) != len(values):
         raise ValueError("Number of values does not match columns")
@@ -304,4 +304,3 @@ def enregistrer_passage(
         """,
         (carte_id, CASIER_ID, reservation_id, resultat, motif_refus, action),
     )
-    return cur_v[0] if cur_v is not None else 0
